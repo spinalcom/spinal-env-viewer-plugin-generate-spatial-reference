@@ -114,6 +114,22 @@ with this file. If not, see
             ></v-checkbox>
           </v-card-text>
           <v-card-actions>
+            <v-btn
+              color="darken-1"
+              flat="flat"
+              @click="
+                selectedModelModal.length === bimfiles.length
+                  ? (selectedModelModal = [])
+                  : (selectedModelModal = bimfiles.slice())
+              "
+            >
+              {{
+                selectedModelModal.length === bimfiles.length
+                  ? 'unselect all'
+                  : 'select all'
+              }}
+            </v-btn>
+
             <v-spacer></v-spacer>
             <v-btn color="red darken-1" flat="flat" @click="showDialog = false">
               Close
@@ -130,7 +146,7 @@ with this file. If not, see
         </v-card>
       </v-dialog>
 
-      <v-dialog v-model="showDialogCenterPos" fill-width>
+      <v-dialog v-model="showDialogCenterPos" width="500">
         <v-card>
           <v-card-title class="headline"
             >Set center postion attribute in context spatial</v-card-title
@@ -145,13 +161,29 @@ with this file. If not, see
               <template #item="{ item, tile }">
                 <v-checkbox
                   v-tooltip="item"
-                  :value="tile.props.value"
+                  :value="selectedFloorNames.includes(item)"
                   :label="item"
                 />
               </template>
             </v-select>
           </v-card-text>
           <v-card-actions>
+            <v-btn
+              color="darken-1"
+              flat="flat"
+              @click="
+                selectedFloorNames.length === floorsNames.length
+                  ? (selectedFloorNames = [])
+                  : (selectedFloorNames = floorsNames.slice())
+              "
+            >
+              {{
+                selectedFloorNames.length === floorsNames.length
+                  ? 'unselect all'
+                  : 'select all'
+              }}
+            </v-btn>
+
             <v-spacer></v-spacer>
             <v-btn
               color="red darken-1"
@@ -342,6 +374,7 @@ export default {
     async openDialogCenterPosInContextGeo() {
       this.showDialogCenterPos = true;
       this.floorsNames = [];
+      this.selectedFloorNames = [];
       const graph = getGraph();
       const context = await getContextSpatial(graph);
       const relationNames = [
@@ -354,8 +387,9 @@ export default {
       });
       for (const floorNode of floorNodes) {
         this.floorsNames.push(floorNode.info.name.get());
+        // this.selectedFloorNames.push(floorNode.info.name.get());
       }
-      this.selectedFloorNames = this.floorsNames.slice();
+      // this.selectedFloorNames = this.floorsNames.slice();
     },
     async setCenterPosInContextGeo() {
       this.showDialogCenterPos = false;
