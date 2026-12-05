@@ -41,6 +41,7 @@ import {
   consumeCmdGeo,
 } from 'spinal-spatial-referential';
 import Axios from 'axios';
+import { hubFileRequest } from '../../services/hubFile';
 
 export default {
   name: 'CmdRunViewerGeo',
@@ -72,8 +73,10 @@ export default {
         return;
       }
       const servId = getCmdServId(node);
-      const getData = await Axios.get(`/sceen/_?u=${servId}`, {
+      const req = hubFileRequest(servId);
+      const getData = await Axios.get(req.url, {
         responseType: 'blob',
+        headers: req.headers,
       });
       const arrayBuffer = await getData.data.arrayBuffer();
       this.dataCmd = decodeCmds(arrayBuffer);
