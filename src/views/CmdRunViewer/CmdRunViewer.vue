@@ -62,6 +62,7 @@ import {
   getRealNode,
 } from 'spinal-spatial-referential';
 import Axios from 'axios';
+import { hubFileRequest } from '../../services/hubFile';
 
 const CmdRunViewer = {
   name: 'CmdRunViewer',
@@ -92,8 +93,10 @@ const CmdRunViewer = {
           try {
             this.node = getRealNode(option.selectedNodeId);
             const servId = getCmdServId(this.node);
-            const getData = await Axios.get(`/sceen/_?u=${servId}`, {
+            const req = hubFileRequest(servId);
+            const getData = await Axios.get(req.url, {
               responseType: 'blob',
+              headers: req.headers,
             });
             const arrayBuffer = await getData.data.arrayBuffer();
             this.dataCmd = decode(arrayBuffer);
